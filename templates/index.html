@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TripMate — Editorial Travel Planning</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16' fill='none'%3E%3Cpath d='M4.5 11.5C9.5 4.5 18.5 4.5 23.5 11.5' stroke='%231C1917' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='2 2.5'/%3E%3Ccircle cx='4.5' cy='11.5' r='2.5' fill='%231C1917'/%3E%3Ccircle cx='23.5' cy='11.5' r='2.5' fill='%23B4653A'/%3E%3C/svg%3E">
+  <title>TripMate-AI — Editorial Travel Planning</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16' fill='none'%3E%3Cpath d='M4.5 11.5C9.5 4.5 18.5 4.5 23.5 11.5' stroke='%231C1917' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='2 2.5'/%3E%3Ccircle cx='4.5' cy='11.5' r='2.5' fill='%231C1917'/%3E%3Ccircle cx='23.5' cy='11.5' r='2.5' fill='%23B4653A'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
   <div class="app-shell">
 
@@ -19,11 +24,12 @@
         <div class="topbar-left">
           <a href="#top" id="brand-home-link" class="brand" aria-label="TripMate Home">
             <svg class="brand-icon" viewBox="0 0 28 16" fill="none" aria-hidden="true">
-              <path d="M4.5 11.5C9.5 4.5 18.5 4.5 23.5 11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="2 2.5"></path>
+              <path d="M4.5 11.5C9.5 4.5 18.5 4.5 23.5 11.5" stroke="currentColor" stroke-width="1.25"
+                stroke-linecap="round" stroke-dasharray="2 2.5"></path>
               <circle cx="4.5" cy="11.5" r="2.25" fill="currentColor"></circle>
               <circle cx="23.5" cy="11.5" r="2.25" fill="#B4653A"></circle>
             </svg>
-            <span class="brand-name">TripMate</span>
+            <span class="brand-name">TripMate.AI</span>
           </a>
 
           <span id="topbar-divider" class="topbar-divider" hidden aria-hidden="true"></span>
@@ -52,7 +58,8 @@
       <div class="error-banner" role="alert">
         <div class="error-banner-copy">
           <span class="error-banner-title">Unable to complete trip request</span>
-          <span id="error-banner-msg" class="error-banner-msg">Something went wrong while calling the travel planner.</span>
+          <span id="error-banner-msg" class="error-banner-msg">Something went wrong while calling the travel
+            planner.</span>
         </div>
         <div class="error-banner-actions">
           <button id="error-dismiss-btn" type="button" class="btn-tertiary">Dismiss</button>
@@ -74,7 +81,8 @@
               <p class="label-caps">LIVE FLIGHTS &nbsp;·&nbsp; HOTELS &nbsp;·&nbsp; ITINERARIES</p>
               <h1 class="display-headline">Where are we going next?</h1>
               <p class="body-lg hero-lead">
-                Enter a route and your pace. TripMate checks live flight schedules, shortlists real stays, and maps each day.
+                Enter a route and your pace. TripMate checks live flight schedules, shortlists real stays, and maps each
+                day.
               </p>
             </div>
 
@@ -85,15 +93,18 @@
                 <div class="composer-field">
                   <label for="origin-input" class="label-caps">FROM</label>
                   <div class="composer-input-wrap">
-                    <input id="origin-input" type="text" class="composer-input" value="Delhi" placeholder="Origin city" autocomplete="off" aria-label="Origin city">
+                    <input id="origin-input" type="text" class="composer-input" value="Delhi" placeholder="Origin city"
+                      autocomplete="off" aria-label="Origin city">
                     <span id="origin-iata" class="iata-chip">DEL</span>
                   </div>
                 </div>
 
                 <!-- Swap Divider + Button -->
                 <div class="swap-divider">
-                  <button id="swap-route-btn" type="button" class="swap-btn" aria-label="Swap origin and destination" title="Swap origin and destination">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <button id="swap-route-btn" type="button" class="swap-btn" aria-label="Swap origin and destination"
+                    title="Swap origin and destination">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M3 5.5h10M10.5 3L13 5.5 10.5 8M13 10.5H3M5.5 8L3 10.5 5.5 13"></path>
                     </svg>
                   </button>
@@ -103,7 +114,8 @@
                 <div class="composer-field composer-field-dest">
                   <label for="destination-input" class="label-caps">TO</label>
                   <div class="composer-input-wrap">
-                    <input id="destination-input" type="text" class="composer-input" value="Kyoto" placeholder="Destination city" autocomplete="off" aria-label="Destination city">
+                    <input id="destination-input" type="text" class="composer-input" value="Kyoto"
+                      placeholder="Destination city" autocomplete="off" aria-label="Destination city">
                     <span id="destination-iata" class="iata-chip">KIX</span>
                   </div>
                 </div>
@@ -111,9 +123,11 @@
                 <!-- Duration Stepper -->
                 <div class="composer-control-cell">
                   <div class="days-stepper">
-                    <button id="days-minus" type="button" class="stepper-btn" aria-label="Decrease trip duration">−</button>
+                    <button id="days-minus" type="button" class="stepper-btn"
+                      aria-label="Decrease trip duration">−</button>
                     <span id="days-label" class="days-label">7 days</span>
-                    <button id="days-plus" type="button" class="stepper-btn" aria-label="Increase trip duration">+</button>
+                    <button id="days-plus" type="button" class="stepper-btn"
+                      aria-label="Increase trip duration">+</button>
                   </div>
                 </div>
 
@@ -121,8 +135,10 @@
                 <div class="composer-control-cell">
                   <div class="budget-segmented" role="group" aria-label="Trip budget pace">
                     <button type="button" data-budget="Budget" class="budget-pill" aria-pressed="false">Budget</button>
-                    <button type="button" data-budget="Balanced" class="budget-pill is-active" aria-pressed="true">Balanced</button>
-                    <button type="button" data-budget="Comfort" class="budget-pill" aria-pressed="false">Comfort</button>
+                    <button type="button" data-budget="Balanced" class="budget-pill is-active"
+                      aria-pressed="true">Balanced</button>
+                    <button type="button" data-budget="Comfort" class="budget-pill"
+                      aria-pressed="false">Comfort</button>
                   </div>
                 </div>
               </div>
@@ -130,7 +146,8 @@
               <!-- Middle Natural-Language Note Area -->
               <div class="composer-notes-wrap">
                 <label for="trip-notes" class="sr-only">Trip preferences and notes</label>
-                <textarea id="trip-notes" class="composer-notes" rows="2" placeholder="Add preferences, neighborhoods, or type any trip in plain words..."></textarea>
+                <textarea id="trip-notes" class="composer-notes" rows="2"
+                  placeholder="Add preferences, neighborhoods, or type any trip in plain words..."></textarea>
               </div>
 
               <!-- Bottom Action Bar -->
@@ -144,12 +161,14 @@
 
             <!-- Destination Quick-Select Pills -->
             <div class="quick-pills" role="group" aria-label="Quick-select destinations">
-              <button type="button" data-city="Kyoto" class="quick-city-pill is-active" aria-pressed="true">Kyoto</button>
+              <button type="button" data-city="Kyoto" class="quick-city-pill is-active"
+                aria-pressed="true">Kyoto</button>
               <button type="button" data-city="Tokyo" class="quick-city-pill" aria-pressed="false">Tokyo</button>
               <button type="button" data-city="Paris" class="quick-city-pill" aria-pressed="false">Paris</button>
               <button type="button" data-city="Istanbul" class="quick-city-pill" aria-pressed="false">Istanbul</button>
               <button type="button" data-city="Bangkok" class="quick-city-pill" aria-pressed="false">Bangkok</button>
-              <button type="button" data-city="Singapore" class="quick-city-pill" aria-pressed="false">Singapore</button>
+              <button type="button" data-city="Singapore" class="quick-city-pill"
+                aria-pressed="false">Singapore</button>
               <button type="button" data-city="Dubai" class="quick-city-pill" aria-pressed="false">Dubai</button>
             </div>
           </div>
@@ -157,16 +176,19 @@
           <!-- Right Column (~46%): Editorial 4:5 Photograph + Minimal Caption Strip -->
           <div>
             <figure class="hero-photo-frame">
-              <img id="hero-photo" class="hero-photo-img" src="/static/images/image_1.png" alt="Quiet wooden machiya lane in Kyoto">
+              <img id="hero-photo" class="hero-photo-img" src="/static/images/image_1.png"
+                alt="Quiet wooden machiya lane in Kyoto">
               <figcaption class="hero-photo-caption">
                 <div class="hero-photo-meta">
                   <span id="hero-city-label" class="hero-city-label">Kyoto, Japan</span>
                   <span id="hero-city-iata" class="mono-sm text-muted">KIX</span>
                 </div>
                 <div class="hero-photo-controls">
-                  <button id="photo-prev" type="button" class="photo-nav-btn" aria-label="Previous destination photograph">‹</button>
+                  <button id="photo-prev" type="button" class="photo-nav-btn"
+                    aria-label="Previous destination photograph">‹</button>
                   <span id="photo-counter" class="mono-sm text-variant">1 / 7</span>
-                  <button id="photo-next" type="button" class="photo-nav-btn" aria-label="Next destination photograph">›</button>
+                  <button id="photo-next" type="button" class="photo-nav-btn"
+                    aria-label="Next destination photograph">›</button>
                 </div>
               </figcaption>
             </figure>
@@ -187,7 +209,8 @@
             <!-- 1. Tokyo (image_2.png) -->
             <button type="button" data-select-city="Tokyo" class="destination-card">
               <div class="destination-card-media">
-                <img src="/static/images/image_2.png" alt="Minimalist concrete and cedar cafe in Tokyo with bicycle outside" loading="lazy">
+                <img src="/static/images/image_2.png"
+                  alt="Minimalist concrete and cedar cafe in Tokyo with bicycle outside" loading="lazy">
               </div>
               <div class="destination-card-head">
                 <h3 class="card-headline">Tokyo</h3>
@@ -211,7 +234,8 @@
             <!-- 3. Istanbul (image_4.png) -->
             <button type="button" data-select-city="Istanbul" class="destination-card">
               <div class="destination-card-media">
-                <img src="/static/images/image_4.png" alt="Cobblestone Galata street looking toward the Bosphorus in Istanbul" loading="lazy">
+                <img src="/static/images/image_4.png"
+                  alt="Cobblestone Galata street looking toward the Bosphorus in Istanbul" loading="lazy">
               </div>
               <div class="destination-card-head">
                 <h3 class="card-headline">Istanbul</h3>
@@ -223,7 +247,8 @@
             <!-- 4. Bangkok (image_3.png) -->
             <button type="button" data-select-city="Bangkok" class="destination-card">
               <div class="destination-card-media">
-                <img src="/static/images/image_3.png" alt="Chao Phraya riverfront and Wat Arun temple in Bangkok" loading="lazy">
+                <img src="/static/images/image_3.png" alt="Chao Phraya riverfront and Wat Arun temple in Bangkok"
+                  loading="lazy">
               </div>
               <div class="destination-card-head">
                 <h3 class="card-headline">Bangkok</h3>
@@ -235,7 +260,8 @@
             <!-- 5. Singapore (image_6.png) -->
             <button type="button" data-select-city="Singapore" class="destination-card">
               <div class="destination-card-media">
-                <img src="/static/images/image_6.png" alt="Heritage shophouses and lush green street in Singapore" loading="lazy">
+                <img src="/static/images/image_6.png" alt="Heritage shophouses and lush green street in Singapore"
+                  loading="lazy">
               </div>
               <div class="destination-card-head">
                 <h3 class="card-headline">Singapore</h3>
@@ -247,7 +273,8 @@
             <!-- 6. Dubai (image_5.png) -->
             <button type="button" data-select-city="Dubai" class="destination-card">
               <div class="destination-card-media">
-                <img src="/static/images/image_5.png" alt="Old sandstone courtyard and wind-tower in Dubai" loading="lazy">
+                <img src="/static/images/image_5.png" alt="Old sandstone courtyard and wind-tower in Dubai"
+                  loading="lazy">
               </div>
               <div class="destination-card-head">
                 <h3 class="card-headline">Dubai</h3>
@@ -283,7 +310,8 @@
             <div class="process-step">
               <span class="mono-md text-variant">04</span>
               <h3 class="title-md">Complete Brief</h3>
-              <p class="body-sm text-variant">Brings summary, flights, stays, schedule, and estimated costs into one view.</p>
+              <p class="body-sm text-variant">Brings summary, flights, stays, schedule, and estimated costs into one
+                view.</p>
             </div>
           </div>
         </div>
@@ -364,22 +392,34 @@
         <div class="status-strip">
           <div class="status-checks">
             <span class="status-check-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5"></path></svg>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5L6.5 11.5L12.5 5"></path>
+              </svg>
               <span id="status-flights-count">Flights checked</span>
             </span>
             <span class="status-sep" aria-hidden="true">·</span>
             <span class="status-check-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5"></path></svg>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5L6.5 11.5L12.5 5"></path>
+              </svg>
               <span id="status-hotels-count">Stays found</span>
             </span>
             <span class="status-sep" aria-hidden="true">·</span>
             <span class="status-check-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5"></path></svg>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5L6.5 11.5L12.5 5"></path>
+              </svg>
               <span id="status-days-count">Route mapped</span>
             </span>
             <span class="status-sep" aria-hidden="true">·</span>
             <span class="status-check-item is-strong">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5"></path></svg>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5L6.5 11.5L12.5 5"></path>
+              </svg>
               <span>Brief ready</span>
             </span>
           </div>
@@ -428,7 +468,8 @@
           </div>
           <div id="flights-container"></div>
           <p class="body-sm text-muted">
-            Live flight status via AviationStack provides schedule, terminal, gate, and delay data rather than ticket prices.
+            Live flight status via AviationStack provides schedule, terminal, gate, and delay data rather than ticket
+            prices.
           </p>
         </section>
 
@@ -481,7 +522,8 @@
       <div class="refine-bar-wrap">
         <form id="refine-form" class="refine-bar">
           <label for="refine-input" class="sr-only">Refine this trip</label>
-          <input id="refine-input" type="text" class="refine-input" placeholder="Refine this trip — e.g., swap Day 3 for a day trip or lower the budget">
+          <input id="refine-input" type="text" class="refine-input"
+            placeholder="Refine this trip — e.g., swap Day 3 for a day trip or lower the budget">
           <button id="refine-submit-btn" type="submit" class="btn-primary refine-submit-btn">
             <span>Update →</span>
           </button>
@@ -493,7 +535,8 @@
     <footer id="site-footer" class="site-footer">
       <div class="container-wide footer-inner">
         <span class="brand-name">TripMate</span>
-        <span class="body-sm text-muted">Live flight status via AviationStack &nbsp;·&nbsp; Hotel search via Tavily</span>
+        <span class="body-sm text-muted">Live flight status via AviationStack &nbsp;·&nbsp; Hotel search via
+          Tavily</span>
       </div>
     </footer>
 
@@ -507,7 +550,8 @@
           <p class="label-caps">LOCAL ARCHIVE</p>
           <h2 id="saved-drawer-title" class="card-headline">Saved Trips</h2>
         </div>
-        <button id="close-saved-drawer" type="button" class="btn-tertiary" aria-label="Close saved trips">Close ×</button>
+        <button id="close-saved-drawer" type="button" class="btn-tertiary" aria-label="Close saved trips">Close
+          ×</button>
       </div>
       <div id="saved-drawer-list" class="saved-drawer-body"></div>
     </aside>
@@ -515,4 +559,5 @@
 
   <script src="/static/script.js"></script>
 </body>
+
 </html>
