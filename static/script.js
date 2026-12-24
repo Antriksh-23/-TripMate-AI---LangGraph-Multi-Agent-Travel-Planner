@@ -100,6 +100,7 @@
   const newTripBtn = document.getElementById('new-trip-btn');
 
   const errorBannerWrap = document.getElementById('error-banner-wrap');
+  const errorBannerTitle = document.getElementById('error-banner-title');
   const errorBannerMsg = document.getElementById('error-banner-msg');
   const errorDismissBtn = document.getElementById('error-dismiss-btn');
   const errorRetryBtn = document.getElementById('error-retry-btn');
@@ -140,10 +141,22 @@
   const statusFlightsCount = document.getElementById('status-flights-count');
   const statusHotelsCount = document.getElementById('status-hotels-count');
   const statusDaysCount = document.getElementById('status-days-count');
+  const statusBriefLabel = document.getElementById('status-brief-label');
   const refinementStatus = document.getElementById('refinement-status');
   const saveCurrentTripBtn = document.getElementById('save-current-trip-btn');
   const copyBriefBtn = document.getElementById('copy-brief-btn');
   const printBriefBtn = document.getElementById('print-brief-btn');
+
+  // HITL & Supervisor DOM
+  const hitlReviewSection = document.getElementById('hitl-review-section');
+  const hitlApprovalMsg = document.getElementById('hitl-approval-msg');
+  const hitlSupervisorBox = document.getElementById('hitl-supervisor-box');
+  const hitlAgentsList = document.getElementById('hitl-agents-list');
+  const hitlReasoningText = document.getElementById('hitl-reasoning-text');
+  const hitlFeedbackInput = document.getElementById('hitl-feedback-input');
+  const hitlApproveBtn = document.getElementById('hitl-approve-btn');
+  const hitlReviseBtn = document.getElementById('hitl-revise-btn');
+  const supervisorMetaStrip = document.getElementById('supervisor-meta-strip');
 
   const summaryKicker = document.getElementById('summary-kicker');
   const summaryHeadline = document.getElementById('summary-headline');
@@ -164,6 +177,7 @@
   const briefThreadId = document.getElementById('brief-thread-id');
   const fullBriefContainer = document.getElementById('full-brief-container');
 
+  const refineBarWrap = document.getElementById('refine-bar-wrap');
   const refineForm = document.getElementById('refine-form');
   const refineInput = document.getElementById('refine-input');
   const refineSubmitBtn = document.getElementById('refine-submit-btn');
@@ -464,14 +478,15 @@
       summary: '',
       flights: '',
       hotels: '',
+      weather: '',
       itinerary: '',
       budget: '',
       recommendations: ''
     };
     if (!text) return sections;
 
-    // Match headings like "## 1. Trip Summary", "### Trip Summary", "**1. Trip Summary**"
-    const headingRegex = /^(?:#{1,4}\s*|\*\*\s*)?(?:\d+[.)]\s*)?(Trip Summary|Flight Information|Flights?|Hotel Suggestions|Stays?|Hotels?|Day-by-Day Itinerary|Itinerary|Estimated Budget|Budget Breakdown|Budget|Final Recommendations|Recommendations)(?:\s*\*\*)?\s*:?\s*$/gim;
+    // Match headings like "## 1. Trip Summary", "## 1️⃣ Trip Summary", "### Trip Summary", "**1. Trip Summary**"
+    const headingRegex = /^(?:#{1,4}\s*|\*\*\s*)?(?:\d+[\uFE0F\u20E3.)]*\s*)?(Trip Summary|Flight Information|Flights?|Hotel Suggestions|Stays?|Hotels?|Weather(?: Information)?|Day-by-Day Itinerary|Itinerary|Estimated Budget|Budget Breakdown|Budget|Final Recommendations|Recommendations)(?:\s*\*\*)?\s*:?\s*$/gim;
 
     const matches = [];
     let m;
@@ -504,6 +519,8 @@
         sections.flights = body;
       } else if (label.includes('hotel') || label.includes('stay')) {
         sections.hotels = body;
+      } else if (label.includes('weather') || label.includes('forecast')) {
+        sections.weather = body;
       } else if (label.includes('itinerary')) {
         sections.itinerary = body;
       } else if (label.includes('budget')) {
@@ -617,7 +634,10 @@
     }
   }
 
-  function showError(message) {
+  function showError(message, title = 'Unable to complete trip request') {
+    if (errorBannerTitle) {
+      errorBannerTitle.textContent = title;
+    }
     errorBannerMsg.textContent = message || 'Something went wrong while calling the travel planner.';
     errorBannerWrap.hidden = false;
   }
@@ -722,8 +742,9 @@
     // Gentle staged visual progress while waiting for the LangGraph API response
     const milestones = [
       { delay: 2200, done: 0, active: 1 },
-      { delay: 5200, done: 1, active: 2 },
-      { delay: 11000, done: 2, active: 3 }
+      { delay: 5000, done: 1, active: 2 },
+      { delay: 7800, done: 2, active: 3 },
+      { delay: 11500, done: 3, active: 4 }
     ];
 
     milestones.forEach(({ delay, done, active }) => {
@@ -891,6 +912,86 @@
     hotelsContainer.innerHTML = `<div class="hotels-card">${rows.join('')}</div>`;
   }
 
+  function extractJsonBlock(text) {
+    const str = String(text || '');
+    const match = str.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    try {
+      return JSON.parse(match[0]);
+    } catch {
+      return null;
+    }
+  }
+
+  function renderWeather(rawWeatherText, fallbackWeatherSection) {
+    const weatherContainer = document.getElementById('weather-container');
+    const weatherSectionMeta = document.getElementById('weather-section-meta');
+    if (!weatherContainer) return;
+    if (weatherSectionMeta) weatherSectionMeta.textContent = 'OPENWEATHER MCP';
+
+    const raw = String(rawWeatherText || '').trim();
+    if (!raw && !fallbackWeatherSection) {
+      weatherContainer.innerHTML = `<div class="editorial-notice-card">No weather data returned.</div>`;
+      return;
+    }
+
+    // Parse the two JSON payloads returned by custom_weather_mcp_server.py
+    const parts = raw.split(/Forecast:/i);
+    const currentRaw = parts[0] || '';
+    const forecastRaw = parts[1] || '';
+
+    const currentData = extractJsonBlock(currentRaw);
+    const forecastData = extractJsonBlock(forecastRaw);
+
+    if (!currentData && !forecastData) {
+      weatherContainer.innerHTML = `<div class="editorial-notice-card prose-editorial">${renderMarkdown(fallbackWeatherSection || raw)}</div>`;
+      return;
+    }
+
+    let html = '<div class="editorial-notice-card">';
+
+    if (currentData && currentData.temperature_c !== undefined) {
+      if (weatherSectionMeta) {
+        weatherSectionMeta.textContent = `${(currentData.city || 'DESTINATION').toUpperCase()} · LIVE`;
+      }
+      html += `
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div class="label-caps">CURRENT WEATHER</div>
+            <div style="font-size:1.75rem;font-weight:600;line-height:1.2;">${escapeHtml(String(currentData.temperature_c))}°C</div>
+            <div class="body-sm text-variant" style="text-transform:capitalize;">${escapeHtml(currentData.condition || '')}</div>
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div>
+              <div class="label-caps">FEELS LIKE</div>
+              <div class="mono-md">${escapeHtml(String(currentData.feels_like_c ?? '—'))}°C</div>
+            </div>
+            <div>
+              <div class="label-caps">HUMIDITY</div>
+              <div class="mono-md">${escapeHtml(String(currentData.humidity ?? '—'))}%</div>
+            </div>
+            <div>
+              <div class="label-caps">WIND</div>
+              <div class="mono-md">${escapeHtml(String(currentData.wind_speed ?? '—'))} m/s</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (forecastData && Array.isArray(forecastData.forecast) && forecastData.forecast.length > 0) {
+      const rows = forecastData.forecast.map((item) => `
+        <div class="budget-row">
+          <span class="mono-sm text-variant">${escapeHtml(item.datetime || '')}</span>
+          <span class="body-sm" style="text-transform:capitalize;">${escapeHtml(item.weather || '')}</span>
+          <span class="mono-md">${escapeHtml(String(item.temperature ?? '—'))}°C</span>
+        </div>`).join('');
+      html += `<div style="margin-top:12px;"><div class="label-caps" style="margin-bottom:6px;">UPCOMING FORECAST</div><div class="budget-card">${rows}</div></div>`;
+    }
+
+    html += '</div>';
+    weatherContainer.innerHTML = html;
+  }
+
   function renderItinerary(rawItinerary, fallbackSection) {
     const sourceText = rawItinerary || fallbackSection || '';
     const parsedDays = parseItineraryDays(sourceText);
@@ -953,15 +1054,21 @@
     });
   }
 
-  function renderBudget(budgetSectionText) {
-    if (!budgetSectionText) {
+  function renderBudget(budgetSectionText, fallbackBudgetResults) {
+    const primaryText = String(budgetSectionText || '').trim();
+    const fallbackText = String(fallbackBudgetResults || '').trim();
+    const sourceText = primaryText || fallbackText;
+    if (!sourceText) {
       budgetContainer.innerHTML = `<div class="editorial-notice-card">See the Complete Travel Brief tab for estimated cost notes.</div>`;
       return;
     }
 
-    const rows = parseBudgetTable(budgetSectionText);
+    let rows = parseBudgetTable(primaryText);
+    if (rows.length === 0 && fallbackText) {
+      rows = parseBudgetTable(fallbackText);
+    }
     if (rows.length === 0) {
-      budgetContainer.innerHTML = `<div class="editorial-notice-card prose-editorial">${renderMarkdown(budgetSectionText)}</div>`;
+      budgetContainer.innerHTML = `<div class="editorial-notice-card prose-editorial">${renderMarkdown(sourceText)}</div>`;
       return;
     }
 
@@ -978,6 +1085,57 @@
           .join('')}
       </div>
     `;
+  }
+
+  function formatAgentChips(agents) {
+    if (!Array.isArray(agents) || agents.length === 0) return '';
+    return agents
+      .map((name) => `<span class="agent-chip">${escapeHtml(String(name).replace(/_/g, ' '))}</span>`)
+      .join('');
+  }
+
+  function renderSupervisorMeta(trip) {
+    const agents = Array.isArray(trip.selected_agents) ? trip.selected_agents : [];
+    const reasoning = String(trip.supervisor_reasoning || '').trim();
+
+    if (agents.length === 0 && !reasoning) {
+      supervisorMetaStrip.hidden = true;
+      supervisorMetaStrip.innerHTML = '';
+      return;
+    }
+
+    supervisorMetaStrip.innerHTML = `
+      ${agents.length ? `<div class="agent-chip-row">${formatAgentChips(agents)}</div>` : ''}
+      ${reasoning ? `<p class="body-sm text-variant">${escapeHtml(reasoning)}</p>` : ''}
+    `;
+    supervisorMetaStrip.hidden = false;
+  }
+
+  function renderHitlGate(trip) {
+    const awaiting = Boolean(trip.requires_approval);
+    hitlReviewSection.hidden = !awaiting;
+    refineBarWrap.hidden = awaiting;
+    if (statusBriefLabel) {
+      statusBriefLabel.textContent = awaiting ? 'Awaiting approval' : 'Brief ready';
+    }
+
+    if (!awaiting) return;
+
+    hitlApprovalMsg.textContent =
+      trip.approval_request ||
+      'Please review the generated draft itinerary. Approve it to create the final polished plan, or provide feedback for revision.';
+
+    const agents = Array.isArray(trip.selected_agents) ? trip.selected_agents : [];
+    const reasoning = String(trip.supervisor_reasoning || '').trim();
+    if (agents.length > 0 || reasoning) {
+      hitlAgentsList.innerHTML = formatAgentChips(agents);
+      hitlReasoningText.textContent = reasoning;
+      hitlSupervisorBox.hidden = false;
+    } else {
+      hitlSupervisorBox.hidden = true;
+    }
+
+    hitlFeedbackInput.value = '';
   }
 
   function activateTab(targetTab) {
@@ -1002,32 +1160,45 @@
     activeThreadId = trip.thread_id || null;
 
     const sections = parseAnswerSections(trip.answer);
+    const awaitingApproval = Boolean(trip.requires_approval);
 
     // Header pill + Summary
     activeTripPillText.textContent = `${trip.originIata} → ${trip.destIata} · ${trip.days} ${trip.days === 1 ? 'day' : 'days'}`;
-    summaryKicker.textContent = `TRIP BRIEF · ${trip.budget.toUpperCase()} PACE`;
+    summaryKicker.textContent = awaitingApproval
+      ? `DRAFT BRIEF · AWAITING HUMAN APPROVAL`
+      : `TRIP BRIEF · ${trip.budget.toUpperCase()} PACE`;
     summaryHeadline.textContent = trip.origin
       ? `${trip.origin} to ${trip.dest}: ${trip.days}-day travel brief`
       : `${trip.dest}: ${trip.days}-day travel brief`;
 
-    summaryBody.innerHTML = renderMarkdown(sections.summary || trip.answer);
+    summaryBody.innerHTML = renderMarkdown(
+      awaitingApproval
+        ? 'Draft itinerary and specialist research are ready below. Approve this draft or request a revision above to generate the final polished brief.'
+        : (sections.summary || trip.answer)
+    );
     summaryMetaRoute.textContent = `${trip.originIata} → ${trip.destIata}`;
     const nights = Math.max(0, trip.days - 1);
     summaryMetaDuration.textContent = `${trip.days} ${trip.days === 1 ? 'day' : 'days'}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`;
     summaryMetaBudget.textContent = trip.budget;
     summaryMetaCalls.textContent = `${trip.llm_calls || 4} calls`;
 
-    refinementStatus.textContent = statusNote || 'Updated just now';
-    refinementStatus.classList.toggle('text-primary', Boolean(statusNote));
-    refinementStatus.classList.toggle('text-variant', !statusNote);
+    refinementStatus.textContent = statusNote || (awaitingApproval ? 'Waiting for approval' : 'Updated just now');
+    refinementStatus.classList.toggle('text-primary', Boolean(statusNote) || awaitingApproval);
+    refinementStatus.classList.toggle('text-variant', !statusNote && !awaitingApproval);
+
+    renderSupervisorMeta(trip);
+    renderHitlGate(trip);
 
     renderFlights(trip.flight_results);
     renderHotels(trip.hotel_results, sections.hotels);
+    renderWeather(trip.weather_results, sections.weather);
     renderItinerary(trip.itinerary || sections.itinerary, sections.itinerary);
-    renderBudget(sections.budget);
+    renderBudget(sections.budget, trip.budget_results);
 
     if (sections.recommendations) {
       recommendationsContainer.innerHTML = renderMarkdown(sections.recommendations);
+    } else if (awaitingApproval) {
+      recommendationsContainer.innerHTML = '<p class="text-muted">Final recommendations will be generated once you approve or submit revision feedback for the draft.</p>';
     } else {
       recommendationsContainer.innerHTML = '<p class="text-muted">Check the Full Brief tab for additional practical recommendations.</p>';
     }
@@ -1042,8 +1213,39 @@
   }
 
   // =========================
-  // API Calls (POST /api/travel)
+  // API Calls (POST /api/travel & /api/travel/resume)
   // =========================
+
+  function buildTripRecord(data, message, fallbackThreadId, meta) {
+    return {
+      id: data.thread_id || fallbackThreadId || `trip_${Date.now()}`,
+      thread_id: data.thread_id || fallbackThreadId || null,
+      origin: meta.origin,
+      originIata: meta.originIata,
+      dest: meta.dest,
+      destIata: meta.destIata,
+      days: meta.days,
+      budget: meta.budget,
+      prompt: message,
+      answer: data.answer || '',
+      requires_approval: Boolean(data.requires_approval),
+      approval_request: data.approval_request || '',
+      guardrail_allowed: data.guardrail_allowed !== false,
+      guardrail_reason: data.guardrail_reason || '',
+      selected_agents: Array.isArray(data.selected_agents) ? data.selected_agents : [],
+      trip_constraints: data.trip_constraints || {},
+      supervisor_reasoning: data.supervisor_reasoning || '',
+      flight_results: data.flight_results || '',
+      hotel_results: data.hotel_results || '',
+      weather_results: data.weather_results || '',
+      budget_results: data.budget_results || '',
+      itinerary: data.itinerary || '',
+      approved: data.approved,
+      human_feedback: data.human_feedback || '',
+      llm_calls: data.llm_calls || 0,
+      savedAt: Date.now()
+    };
+  }
 
   async function callTravelApi(message, threadId, meta, isRefinement = false) {
     hideError();
@@ -1087,26 +1289,28 @@
         throw new Error(data.error || `Request failed (HTTP ${response.status}).`);
       }
 
-      const tripRecord = {
-        id: data.thread_id || `trip_${Date.now()}`,
-        thread_id: data.thread_id || threadId || null,
-        origin: meta.origin,
-        originIata: meta.originIata,
-        dest: meta.dest,
-        destIata: meta.destIata,
-        days: meta.days,
-        budget: meta.budget,
-        prompt: message,
-        answer: data.answer || '',
-        flight_results: data.flight_results || '',
-        hotel_results: data.hotel_results || '',
-        itinerary: data.itinerary || '',
-        llm_calls: data.llm_calls || 4,
-        savedAt: Date.now()
-      };
-
       stopLoadingPipeline();
-      renderTripResults(tripRecord, isRefinement ? `Refined: "${message.slice(0, 36)}${message.length > 36 ? '…' : ''}"` : '');
+
+      if (data.guardrail_allowed === false) {
+        if (!isRefinement) {
+          showView('home');
+        } else {
+          refinementStatus.textContent = 'Blocked by guardrail';
+          refinementStatus.classList.remove('text-primary');
+        }
+        showError(
+          data.guardrail_reason || data.answer || 'TripMate AI can only help with travel-planning requests.',
+          'Blocked by travel-scope guardrail'
+        );
+        return;
+      }
+
+      const tripRecord = buildTripRecord(data, message, threadId, meta);
+      const statusText = tripRecord.requires_approval
+        ? 'Draft ready · awaiting approval'
+        : (isRefinement ? `Refined: "${message.slice(0, 36)}${message.length > 36 ? '…' : ''}"` : '');
+
+      renderTripResults(tripRecord, statusText);
       if (isRefinement) {
         refineInput.value = '';
       }
@@ -1124,6 +1328,63 @@
       buildBtn.disabled = false;
       refineSubmitBtn.disabled = false;
       refineSubmitBtn.querySelector('span').textContent = 'Update →';
+      activeAbortController = null;
+    }
+  }
+
+  async function callResumeApi(approved, feedback = '') {
+    if (!activeThreadId || !currentTrip) {
+      showError('Missing active travel thread to resume.');
+      return;
+    }
+
+    hideError();
+    hitlApproveBtn.disabled = true;
+    hitlReviseBtn.disabled = true;
+    hitlApproveBtn.querySelector('span').textContent = approved ? 'Finalizing...' : 'Approve & Finalize →';
+    hitlReviseBtn.querySelector('span').textContent = approved ? 'Revise with Feedback' : 'Revising...';
+    refinementStatus.textContent = approved ? 'Finalizing brief...' : 'Applying revision feedback...';
+    refinementStatus.classList.add('text-primary');
+
+    if (activeAbortController) activeAbortController.abort();
+    activeAbortController = new AbortController();
+
+    try {
+      const response = await fetch('/api/travel/resume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          thread_id: activeThreadId,
+          approved,
+          feedback
+        }),
+        signal: activeAbortController.signal
+      });
+
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(`Server returned HTTP ${response.status} with an unexpected response.`);
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || `Request failed (HTTP ${response.status}).`);
+      }
+
+      const tripRecord = buildTripRecord(data, currentTrip.prompt, activeThreadId, currentTrip);
+      const statusText = approved ? 'Approved & finalized' : 'Revised with your feedback';
+      renderTripResults(tripRecord, statusText);
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      refinementStatus.textContent = 'Approval failed';
+      refinementStatus.classList.remove('text-primary');
+      showError(err.message);
+    } finally {
+      hitlApproveBtn.disabled = false;
+      hitlReviseBtn.disabled = false;
+      hitlApproveBtn.querySelector('span').textContent = 'Approve & Finalize →';
+      hitlReviseBtn.querySelector('span').textContent = 'Revise with Feedback';
       activeAbortController = null;
     }
   }
@@ -1348,6 +1609,20 @@
 
     const contextualMessage = `${val} (Original trip context: ${currentTrip.origin ? `${currentTrip.origin} to ` : ''}${currentTrip.dest}, ${currentTrip.days} days, ${currentTrip.budget} pace.)`;
     callTravelApi(contextualMessage, activeThreadId, { ...currentTrip }, true);
+  });
+
+  hitlApproveBtn.addEventListener('click', () => {
+    callResumeApi(true, hitlFeedbackInput.value.trim());
+  });
+
+  hitlReviseBtn.addEventListener('click', () => {
+    const feedback = hitlFeedbackInput.value.trim();
+    if (!feedback) {
+      showError('Please enter revision feedback before requesting changes.', 'Revision feedback needed');
+      hitlFeedbackInput.focus();
+      return;
+    }
+    callResumeApi(false, feedback);
   });
 
   tabBtns.forEach((btn) => {

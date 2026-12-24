@@ -57,7 +57,7 @@
     <div id="error-banner-wrap" class="container-narrow error-banner-wrap" hidden>
       <div class="error-banner" role="alert">
         <div class="error-banner-copy">
-          <span class="error-banner-title">Unable to complete trip request</span>
+          <span id="error-banner-title" class="error-banner-title">Unable to complete trip request</span>
           <span id="error-banner-msg" class="error-banner-msg">Something went wrong while calling the travel
             planner.</span>
         </div>
@@ -78,11 +78,11 @@
           <!-- Left Column (~54%) -->
           <div class="hero-left">
             <div class="hero-copy">
-              <p class="label-caps">LIVE FLIGHTS &nbsp;·&nbsp; HOTELS &nbsp;·&nbsp; ITINERARIES</p>
+              <p class="label-caps">FLIGHTS &nbsp;·&nbsp; HOTELS &nbsp;·&nbsp; WEATHER &nbsp;·&nbsp; ITINERARIES</p>
               <h1 class="display-headline">Where are we going next?</h1>
               <p class="body-lg hero-lead">
-                Enter a route and your pace. TripMate checks live flight schedules, shortlists real stays, and maps each
-                day.
+                Enter your route and pace. TripMate uses MCP tools to check flights, shortlist hotels, fetch live
+                weather, and build your day-by-day plan.
               </p>
             </div>
 
@@ -350,14 +350,21 @@
             <div class="pipeline-step" data-step="2">
               <div class="pipeline-step-left">
                 <span class="pipeline-indicator" aria-hidden="true"></span>
-                <span class="pipeline-step-label">03 &nbsp;Mapping day-by-day itinerary</span>
+                <span class="pipeline-step-label">03 &nbsp;Checking live weather &amp; forecast</span>
               </div>
               <span class="pipeline-step-status">Waiting</span>
             </div>
             <div class="pipeline-step" data-step="3">
               <div class="pipeline-step-left">
                 <span class="pipeline-indicator" aria-hidden="true"></span>
-                <span class="pipeline-step-label">04 &nbsp;Synthesizing complete brief</span>
+                <span class="pipeline-step-label">04 &nbsp;Mapping day-by-day itinerary</span>
+              </div>
+              <span class="pipeline-step-status">Waiting</span>
+            </div>
+            <div class="pipeline-step" data-step="4">
+              <div class="pipeline-step-left">
+                <span class="pipeline-indicator" aria-hidden="true"></span>
+                <span class="pipeline-step-label">05 &nbsp;Synthesizing complete brief</span>
               </div>
               <span class="pipeline-step-status">Waiting</span>
             </div>
@@ -381,6 +388,7 @@
           <button type="button" data-tab="overview" class="tab-btn is-active" aria-selected="true">Overview</button>
           <button type="button" data-tab="flights" class="tab-btn" aria-selected="false">Flights</button>
           <button type="button" data-tab="hotels" class="tab-btn" aria-selected="false">Hotels</button>
+          <button type="button" data-tab="weather" class="tab-btn" aria-selected="false">Weather</button>
           <button type="button" data-tab="itinerary" class="tab-btn" aria-selected="false">Day-by-Day</button>
           <button type="button" data-tab="budget" class="tab-btn" aria-selected="false">Budget</button>
           <button type="button" data-tab="brief" class="tab-btn" aria-selected="false">Full Brief</button>
@@ -420,7 +428,7 @@
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="M3.5 8.5L6.5 11.5L12.5 5"></path>
               </svg>
-              <span>Brief ready</span>
+              <span id="status-brief-label">Brief ready</span>
             </span>
           </div>
 
@@ -432,12 +440,51 @@
           </div>
         </div>
 
+        <!-- Human-in-the-Loop Approval Gate -->
+        <section id="hitl-review-section" class="hitl-review-card" hidden aria-live="polite">
+          <div class="hitl-review-head">
+            <div>
+              <p class="label-caps hitl-kicker">HUMAN-IN-THE-LOOP APPROVAL</p>
+              <h2 class="card-headline">Review your draft itinerary</h2>
+            </div>
+            <span class="status-badge is-scheduled">
+              <span class="status-badge-dot" aria-hidden="true"></span>
+              <span>Awaiting approval</span>
+            </span>
+          </div>
+
+          <p id="hitl-approval-msg" class="body-md text-variant">
+            Please review the generated draft itinerary. Approve it to create the final polished plan, or provide feedback for revision.
+          </p>
+
+          <div id="hitl-supervisor-box" class="hitl-supervisor-box" hidden>
+            <div id="hitl-agents-list" class="agent-chip-row"></div>
+            <p id="hitl-reasoning-text" class="body-sm text-variant"></p>
+          </div>
+
+          <div class="hitl-feedback-wrap">
+            <label for="hitl-feedback-input" class="sr-only">Revision feedback</label>
+            <textarea id="hitl-feedback-input" class="hitl-feedback-input" rows="2"
+              placeholder="Optional revision notes — e.g., add a vegetarian food market on Day 2 or keep activities wheelchair accessible..."></textarea>
+          </div>
+
+          <div class="hitl-actions">
+            <button id="hitl-approve-btn" type="button" class="btn-primary">
+              <span>Approve &amp; Finalize →</span>
+            </button>
+            <button id="hitl-revise-btn" type="button" class="btn-secondary">
+              <span>Revise with Feedback</span>
+            </button>
+          </div>
+        </section>
+
         <!-- Overview Summary Card -->
         <section data-section="overview" class="trip-section">
           <article class="summary-card">
             <p id="summary-kicker" class="label-caps summary-kicker">TRIP BRIEF · BALANCED PACE</p>
             <h1 id="summary-headline" class="section-headline summary-headline">Delhi to Kyoto</h1>
             <div id="summary-body" class="body-md summary-body prose-editorial"></div>
+            <div id="supervisor-meta-strip" class="supervisor-meta-strip" hidden></div>
 
             <div class="summary-meta-grid">
               <div class="summary-meta-item">
@@ -482,6 +529,15 @@
           <div id="hotels-container"></div>
         </section>
 
+        <!-- Weather & Forecast (OpenWeather MCP) -->
+        <section data-section="weather" class="trip-section">
+          <div class="trip-section-head">
+            <h2 class="card-headline">Weather &amp; Forecast</h2>
+            <span id="weather-section-meta" class="mono-sm text-muted">OPENWEATHER MCP</span>
+          </div>
+          <div id="weather-container"></div>
+        </section>
+
         <!-- Day-by-Day Itinerary -->
         <section data-section="itinerary" class="trip-section">
           <div class="trip-section-head">
@@ -519,7 +575,7 @@
       </main>
 
       <!-- Quiet Pinned Bottom Refinement Bar -->
-      <div class="refine-bar-wrap">
+      <div id="refine-bar-wrap" class="refine-bar-wrap">
         <form id="refine-form" class="refine-bar">
           <label for="refine-input" class="sr-only">Refine this trip</label>
           <input id="refine-input" type="text" class="refine-input"
@@ -535,8 +591,8 @@
     <footer id="site-footer" class="site-footer">
       <div class="container-wide footer-inner">
         <span class="brand-name">TripMate</span>
-        <span class="body-sm text-muted">Live flight status via AviationStack &nbsp;·&nbsp; Hotel search via
-          Tavily</span>
+        <span class="body-sm text-muted">Flights via AviationStack MCP &nbsp;·&nbsp; Hotels via Tavily MCP
+          &nbsp;·&nbsp; Weather via OpenWeather MCP</span>
       </div>
     </footer>
 

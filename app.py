@@ -8,7 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from backend import run_travel_agent
+from backend import resume_travel_agent, run_travel_agent
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -37,6 +38,12 @@ class TravelRequest(BaseModel):
     thread_id: str | None = None
 
 
+class TravelResumeRequest(BaseModel):
+    thread_id: str
+    approved: bool = True
+    feedback: str = ""
+
+
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
@@ -47,8 +54,31 @@ async def home(request: Request):
     )
 
 
+def _api_travel_payload(result: dict) -> dict:
+    return {
+        "success": True,
+        "thread_id": result["thread_id"],
+        "answer": result["answer"],
+        "requires_approval": result.get("requires_approval", False),
+        "approval_request": result.get("approval_request", ""),
+        "guardrail_allowed": result.get("guardrail_allowed", True),
+        "guardrail_reason": result.get("guardrail_reason", ""),
+        "selected_agents": result.get("selected_agents", []),
+        "trip_constraints": result.get("trip_constraints", {}),
+        "supervisor_reasoning": result.get("supervisor_reasoning", ""),
+        "flight_results": result.get("flight_results", ""),
+        "hotel_results": result.get("hotel_results", ""),
+        "weather_results": result.get("weather_results", ""),
+        "budget_results": result.get("budget_results", ""),
+        "itinerary": result.get("itinerary", ""),
+        "approved": result.get("approved"),
+        "human_feedback": result.get("human_feedback", ""),
+        "llm_calls": result.get("llm_calls", 0),
+    }
+
+
 @app.post("/api/travel")
-async def travel_planner(request_data: TravelRequest):
+def travel_planner(request_data: TravelRequest):
     try:
         user_message = request_data.message.strip()
 
@@ -66,17 +96,42 @@ async def travel_planner(request_data: TravelRequest):
             thread_id=request_data.thread_id
         )
 
+        return JSONResponse(content=_api_travel_payload(result))
+
+    except Exception as e:
+        print("ERROR:", e)
+        traceback.print_exc()
+
         return JSONResponse(
+            status_code=500,
             content={
-                "success": True,
-                "thread_id": result["thread_id"],
-                "answer": result["answer"],
-                "flight_results": result["flight_results"],
-                "hotel_results": result["hotel_results"],
-                "itinerary": result["itinerary"],
-                "llm_calls": result["llm_calls"],
+                "success": False,
+                "error": str(e)
             }
         )
+
+
+@app.post("/api/travel/resume")
+def resume_travel_planner(request_data: TravelResumeRequest):
+    try:
+        thread_id = request_data.thread_id.strip()
+
+        if not thread_id:
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "success": False,
+                    "error": "thread_id is required to resume a travel plan."
+                }
+            )
+
+        result = resume_travel_agent(
+            thread_id=thread_id,
+            approved=request_data.approved,
+            feedback=request_data.feedback,
+        )
+
+        return JSONResponse(content=_api_travel_payload(result))
 
     except Exception as e:
         print("ERROR:", e)
